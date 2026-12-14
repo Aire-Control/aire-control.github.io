@@ -5,14 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diagnóstico de aire acondicionado</title>
 <meta name="claude:search" content="App de bolsillo para técnicos de aire acondicionado: buscador de 120 mapas de diagnóstico por síntoma, tabla presión-temperatura de refrigerantes y calculadora de sobrecalentamiento y subenfriamiento. Estilo instrumento de medición, gris aluminio con acento naranja. Funciona como guía de fallas o manual de servicio HVAC.">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#111111">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2022);--ink:light-dark(#111,#eee);--mut:light-dark(#5b5f66,#9aa0a6);--line:light-dark(#d3d5d9,#2d3034);--acc:#ff4f00;--acc2:light-dark(#c23c00,#ff7a3d)}
+:root{color-scheme:light dark;--bg:light-dark(#e6f0f8,#0a1a2c);--card:light-dark(#fff,#10243a);--ink:light-dark(#0d2b4e,#eee);--mut:light-dark(#4d6a85,#93b3cf);--line:light-dark(#c9dbea,#1f3d5c);--acc:#0e9fb8;--acc2:light-dark(#0a74a8,#5fd3e8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
@@ -26,17 +22,17 @@ button,input,select{font:inherit;color:inherit}
 <body>
 
 <style>
-header{background:#111;color:#eee;padding:18px 0 16px}
+header{background:#0d2b4e;color:#eee;padding:18px 0 16px}
 header h1{font-size:clamp(24px,6vw,34px)}
-header p{margin:4px 0 0;color:#a8adb4;font-size:14px}
-header b{color:var(--acc)}
+header p{margin:4px 0 0;color:#a9c7e3;font-size:14px}
+header b{color:#4fc3f7}
 </style>
 <header><div class="wrap"><h1>Diagnóstico <b>A/A</b></h1><p>120 mapas visuales, presión-temperatura y cálculo de sobrecalentamiento.</p></div></header>
 
 <style>
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#111;border-top:3px solid var(--acc)}
-nav.tabs a{color:#bbb;text-decoration:none;text-align:center;padding:12px 4px 14px;font-size:14px;font-weight:500;min-height:60px}
-nav.tabs a.on{color:#fff;background:#222}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0d2b4e;border-top:3px solid var(--acc)}
+nav.tabs a{color:#b8d3ea;text-decoration:none;text-align:center;padding:12px 4px 14px;font-size:14px;font-weight:500;min-height:60px}
+nav.tabs a.on{color:#fff;background:#164a7a}
 nav.tabs a.on::before{content:'';display:block;width:8px;height:8px;margin:0 auto 4px;background:var(--acc);border-radius:50%}
 nav.tabs a:not(.on)::before{content:'';display:block;height:12px}
 section.v{display:none;padding:18px 0}
@@ -50,7 +46,7 @@ section.v.on{display:block}
 .search input:focus{border-color:var(--acc);outline:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;cursor:pointer}
-.chips button.on{background:#111;color:#fff;border-color:#111}
+.chips button.on{background:#0d2b4e;color:#fff;border-color:#0d2b4e}
 :root[data-theme=dark] .chips button.on,.chips button.on{box-shadow:inset 0 -3px 0 var(--acc)}
 .count{color:var(--mut);font-size:14px;margin:8px 0}
 .list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
@@ -73,7 +69,7 @@ section.v.on{display:block}
 <style>
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--acc2);text-decoration:none;font-weight:500;min-height:44px}
 .dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin:4px 0 12px}
-.dh .big{background:#111;color:#fff;font-weight:700;font-size:30px;padding:8px 12px;border-radius:10px;line-height:1;font-variant-numeric:tabular-nums;border-bottom:4px solid var(--acc)}
+.dh .big{background:#0d2b4e;color:#fff;font-weight:700;font-size:30px;padding:8px 12px;border-radius:10px;line-height:1;font-variant-numeric:tabular-nums;border-bottom:4px solid var(--acc)}
 .dh h2{font-size:clamp(22px,5.5vw,30px)}
 .dh .cat{font-size:13px;color:var(--mut);margin-top:6px}
 .sub{font-size:17px;margin:0 0 14px}
@@ -84,9 +80,9 @@ section.v.on{display:block}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 12px}
 .steps{display:grid;gap:8px;counter-reset:s;margin:0;padding:0;list-style:none}
 .steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;counter-increment:s}
-.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:700}
-.nota{background:#111;color:#eee;border:0}
-.nota h3::before{background:#ffd400}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:#0d2b4e;color:#fff;display:grid;place-items:center;font-weight:700}
+.nota{background:#0d2b4e;color:#eee;border:0}
+.nota h3::before{background:#4fc3f7}
 .lvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lvrow .lv{font-size:15px;padding:6px 12px}
 .tocalc{display:inline-block;margin-top:10px;background:var(--acc);color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px;font-weight:600;min-height:44px}
@@ -94,11 +90,11 @@ section.v.on{display:block}
 .nav2 a{flex:1;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px;text-decoration:none;color:inherit;min-height:44px}
 .strip{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:thin}
 .strip img{display:block;width:100%;min-width:640px;height:auto;border-radius:10px;background:#fff}
-.orig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;background:#111;color:#fff;border:0;border-bottom:3px solid var(--acc);border-radius:10px;padding:14px;font-weight:600;min-height:48px;cursor:pointer}
-.ov{position:fixed;inset:0;z-index:20;background:#0a0a0a;display:none;flex-direction:column}
+.orig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;background:#0d2b4e;color:#fff;border:0;border-bottom:3px solid var(--acc);border-radius:10px;padding:14px;font-weight:600;min-height:48px;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:20;background:#071628;display:none;flex-direction:column}
 .ov.on{display:flex}
 .ov .bar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;color:#eee}
-.ov .bar button{background:#2a2c30;color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.ov .bar button{background:#164a7a;color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
 .ov .sc{flex:1;overflow:auto}
 .ov img{display:block;width:100%;height:auto;margin:0 auto;max-width:1000px}
 .ov.z img{width:220%;max-width:none}
@@ -108,24 +104,24 @@ section.v.on{display:block}
 <div class="ov" id="ov" role="dialog" aria-label="Lámina original"><div class="bar"><span id="ovt">Mapa</span><span style="display:flex;gap:8px"><button id="zm">Ampliar</button><button id="cl">Cerrar</button></span></div><div class="sc"><img id="ovi" alt=""></div></div>
 
 <style>
-.inst{background:#111;color:#eee;border-radius:14px;padding:16px;margin-bottom:14px}
-.inst label{font-size:13px;color:#a8adb4;display:block;margin-bottom:4px}
+.inst{background:#0d2b4e;color:#eee;border-radius:14px;padding:16px;margin-bottom:14px}
+.inst label{font-size:13px;color:#a9c7e3;display:block;margin-bottom:4px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
-.inst select,.inst input{width:100%;background:#1e2022;border:1px solid #3a3e44;border-radius:8px;padding:10px 12px;font-size:17px;min-height:48px;color:#fff}
+.inst select,.inst input{width:100%;background:#123a63;border:1px solid #2c5a86;border-radius:8px;padding:10px 12px;font-size:17px;min-height:48px;color:#fff}
 .inst input:focus,.inst select:focus{border-color:var(--acc);outline:none}
 .read{display:flex;align-items:baseline;gap:8px;margin-top:14px;flex-wrap:wrap}
 .read .val{font-size:clamp(40px,12vw,64px);font-weight:600;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
 .read .u{color:var(--acc);font-weight:600}
-.read .alt{color:#a8adb4;font-size:14px;width:100%}
-.scale{position:relative;height:34px;margin-top:14px;border-top:2px solid #555;background:repeating-linear-gradient(90deg,#555 0 1px,transparent 1px 10%)}
+.read .alt{color:#a9c7e3;font-size:14px;width:100%}
+.scale{position:relative;height:34px;margin-top:14px;border-top:2px solid #3d6a96;background:repeating-linear-gradient(90deg,#3d6a96 0 1px,transparent 1px 10%)}
 .scale i{position:absolute;top:-2px;width:3px;height:26px;background:var(--acc);transition:left .25s}
-.scale span{position:absolute;top:12px;font-size:11px;color:#888}
-.seg{display:inline-flex;border:1px solid #3a3e44;border-radius:8px;overflow:hidden}
-.seg button{background:transparent;border:0;padding:8px 14px;min-height:44px;color:#bbb;cursor:pointer}
+.scale span{position:absolute;top:12px;font-size:11px;color:#9fbcd6}
+.seg{display:inline-flex;border:1px solid #2c5a86;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:8px 14px;min-height:44px;color:#b8d3ea;cursor:pointer}
 .seg button.on{background:var(--acc);color:#fff}
 table.pt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
 table.pt th,table.pt td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
-table.pt th{background:#111;color:#eee;font-weight:500;font-size:14px;position:sticky;top:0}
+table.pt th{background:#0d2b4e;color:#eee;font-weight:500;font-size:14px;position:sticky;top:0}
 table.pt td:first-child,table.pt th:first-child{text-align:left;font-weight:600}
 table.pt tr.hl td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .tbl{max-height:60vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
@@ -147,9 +143,9 @@ table.pt tr.hl td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 </div></section>
 
 <style>
-.res{margin-top:12px;padding:12px;border-radius:10px;background:#1e2022}
+.res{margin-top:12px;padding:12px;border-radius:10px;background:#123a63}
 .res .val{font-size:44px}
-.res p{margin:6px 0 0;font-size:14px;color:#c9cdd2}
+.res p{margin:6px 0 0;font-size:14px;color:#cfe2f2}
 .inst h3{font-size:18px;color:#fff;margin-bottom:10px}
 </style>
 <section class="v" id="v-calc"><div class="wrap">
