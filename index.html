@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de aire acondicionado</title>
+<meta name="claude:search" content="App de bolsillo para técnicos de aire acondicionado: buscador de 120 mapas de diagnóstico por síntoma, tabla presión-temperatura de refrigerantes y calculadora de sobrecalentamiento y subenfriamiento. Estilo instrumento de medición, gris aluminio con acento naranja. Funciona como guía de fallas o manual de servicio HVAC.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2022);--ink:light-dark(#111,#eee);--mut:light-dark(#5b5f66,#9aa0a6);--line:light-dark(#d3d5d9,#2d3034);--acc:#ff4f00;--acc2:light-dark(#c23c00,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#111;color:#eee;padding:18px 0 16px}
+header h1{font-size:clamp(24px,6vw,34px)}
+header p{margin:4px 0 0;color:#a8adb4;font-size:14px}
+header b{color:var(--acc)}
+</style>
+<header><div class="wrap"><h1>Diagnóstico <b>A/A</b></h1><p>120 mapas visuales, presión-temperatura y cálculo de sobrecalentamiento.</p></div></header>
+
+<style>
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#111;border-top:3px solid var(--acc)}
+nav.tabs a{color:#bbb;text-decoration:none;text-align:center;padding:12px 4px 14px;font-size:14px;font-weight:500;min-height:60px}
+nav.tabs a.on{color:#fff;background:#222}
+nav.tabs a.on::before{content:'';display:block;width:8px;height:8px;margin:0 auto 4px;background:var(--acc);border-radius:50%}
+nav.tabs a:not(.on)::before{content:'';display:block;height:12px}
+section.v{display:none;padding:18px 0}
+section.v.on{display:block}
+</style>
+<nav class="tabs"><a href="#mapas" data-t="mapas">Mapas</a><a href="#pt" data-t="pt">Presión-Temp</a><a href="#calc" data-t="calc">Calculadora</a></nav>
+
+<style>
+.search{display:flex;gap:8px}
+.search input{flex:1;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);min-height:48px}
+.search input:focus{border-color:var(--acc);outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;cursor:pointer}
+.chips button.on{background:#111;color:#fff;border-color:#111}
+:root[data-theme=dark] .chips button.on,.chips button.on{box-shadow:inset 0 -3px 0 var(--acc)}
+.count{color:var(--mut);font-size:14px;margin:8px 0}
+.list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.list a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:10px;padding:12px;text-decoration:none;color:inherit;border:1px solid var(--line)}
+.list a:hover{border-color:var(--acc)}
+.num{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.list .t{font-weight:500;line-height:1.3}
+.list .c{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.lv{font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.lv-Bajo{background:#d9f2e3;color:#15603a}.lv-Moderado{background:#ffe9a8;color:#6b4d00}.lv-Alto{background:#ffd2bf;color:#8a2a00}.lv-Critico{background:#d61f1f;color:#fff}
+.empty{padding:30px 0;color:var(--mut);text-align:center}
+</style>
+<section class="v" id="v-mapas"><div class="wrap">
+ <div class="search"><input id="q" type="search" placeholder="Buscá un síntoma: hielo, gotea, disyuntor…" autocomplete="off" aria-label="Buscar síntoma"></div>
+ <div class="chips" id="cats"></div>
+ <p class="count" id="cnt">Cargando los 120 mapas…</p>
+ <ul class="list" id="list"></ul>
+</div></section>
+
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--acc2);text-decoration:none;font-weight:500;min-height:44px}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin:4px 0 12px}
+.dh .big{background:#111;color:#fff;font-weight:700;font-size:30px;padding:8px 12px;border-radius:10px;line-height:1;font-variant-numeric:tabular-nums;border-bottom:4px solid var(--acc)}
+.dh h2{font-size:clamp(22px,5.5vw,30px)}
+.dh .cat{font-size:13px;color:var(--mut);margin-top:6px}
+.sub{font-size:17px;margin:0 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.box h3{font-size:15px;letter-spacing:0;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.box h3::before{content:'';width:10px;height:10px;background:var(--acc);border-radius:2px}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 12px}
+.steps{display:grid;gap:8px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;counter-increment:s}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:700}
+.nota{background:#111;color:#eee;border:0}
+.nota h3::before{background:#ffd400}
+.lvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lvrow .lv{font-size:15px;padding:6px 12px}
+.tocalc{display:inline-block;margin-top:10px;background:var(--acc);color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px;font-weight:600;min-height:44px}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.nav2 a{flex:1;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px;text-decoration:none;color:inherit;min-height:44px}
+.strip{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:thin}
+.strip img{display:block;width:100%;min-width:640px;height:auto;border-radius:10px;background:#fff}
+.orig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 4px;background:#111;color:#fff;border:0;border-bottom:3px solid var(--acc);border-radius:10px;padding:14px;font-weight:600;min-height:48px;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:20;background:#0a0a0a;display:none;flex-direction:column}
+.ov.on{display:flex}
+.ov .bar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;color:#eee}
+.ov .bar button{background:#2a2c30;color:#fff;border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.ov .sc{flex:1;overflow:auto}
+.ov img{display:block;width:100%;height:auto;margin:0 auto;max-width:1000px}
+.ov.z img{width:220%;max-width:none}
+.src{font-size:13px;color:var(--mut);margin-top:12px}
+</style>
+<section class="v" id="v-det"><div class="wrap" id="det"></div></section>
+<div class="ov" id="ov" role="dialog" aria-label="Lámina original"><div class="bar"><span id="ovt">Mapa</span><span style="display:flex;gap:8px"><button id="zm">Ampliar</button><button id="cl">Cerrar</button></span></div><div class="sc"><img id="ovi" alt=""></div></div>
+
+<style>
+.inst{background:#111;color:#eee;border-radius:14px;padding:16px;margin-bottom:14px}
+.inst label{font-size:13px;color:#a8adb4;display:block;margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.inst select,.inst input{width:100%;background:#1e2022;border:1px solid #3a3e44;border-radius:8px;padding:10px 12px;font-size:17px;min-height:48px;color:#fff}
+.inst input:focus,.inst select:focus{border-color:var(--acc);outline:none}
+.read{display:flex;align-items:baseline;gap:8px;margin-top:14px;flex-wrap:wrap}
+.read .val{font-size:clamp(40px,12vw,64px);font-weight:600;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+.read .u{color:var(--acc);font-weight:600}
+.read .alt{color:#a8adb4;font-size:14px;width:100%}
+.scale{position:relative;height:34px;margin-top:14px;border-top:2px solid #555;background:repeating-linear-gradient(90deg,#555 0 1px,transparent 1px 10%)}
+.scale i{position:absolute;top:-2px;width:3px;height:26px;background:var(--acc);transition:left .25s}
+.scale span{position:absolute;top:12px;font-size:11px;color:#888}
+.seg{display:inline-flex;border:1px solid #3a3e44;border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:8px 14px;min-height:44px;color:#bbb;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+table.pt{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+table.pt th,table.pt td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+table.pt th{background:#111;color:#eee;font-weight:500;font-size:14px;position:sticky;top:0}
+table.pt td:first-child,table.pt th:first-child{text-align:left;font-weight:600}
+table.pt tr.hl td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.tbl{max-height:60vh;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut);margin:10px 0}
+</style>
+<section class="v" id="v-pt"><div class="wrap">
+ <div class="inst">
+  <div class="row">
+   <div><label for="ref">Refrigerante</label><select id="ref"></select></div>
+   <div><label for="mode">Convertir</label><select id="mode"><option value="t">°C → presión</option><option value="p">Presión → °C</option></select></div>
+   <div><label for="inp" id="inl">Temperatura (°C)</label><input id="inp" type="number" inputmode="decimal" step="0.5" value="5"></div>
+  </div>
+  <div class="read"><span class="val" id="out">—</span><span class="u" id="ou">psig</span><span class="alt" id="oalt"></span></div>
+  <div class="scale" id="scale"><i id="ptr"></i></div>
+  <div style="margin-top:12px" class="seg" id="unit"><button data-u="psi" class="on">psi</button><button data-u="bar">bar</button></div>
+ </div>
+ <div class="tbl"><table class="pt" id="ptt"></table></div>
+ <p class="note">Presión manométrica a nivel del mar. En mezclas con deslizamiento (R404A, R407C) se muestran burbuja (líquido) y rocío (vapor). Datos calculados con CoolProp.</p>
+</div></section>
+
+<style>
+.res{margin-top:12px;padding:12px;border-radius:10px;background:#1e2022}
+.res .val{font-size:44px}
+.res p{margin:6px 0 0;font-size:14px;color:#c9cdd2}
+.inst h3{font-size:18px;color:#fff;margin-bottom:10px}
+</style>
+<section class="v" id="v-calc"><div class="wrap">
+ <div class="inst"><div class="row"><div><label for="cref">Refrigerante</label><select id="cref"></select></div><div><label>Unidad de presión</label><div class="seg" id="cunit"><button data-u="psi" class="on">psi</button><button data-u="bar">bar</button></div></div></div></div>
+ <div class="inst">
+  <h3>Sobrecalentamiento</h3>
+  <div class="row">
+   <div><label for="ps">Presión de succión (<span class="cu">psig</span>)</label><input id="ps" type="number" inputmode="decimal" value="120"></div>
+   <div><label for="ts">Temp. caño de succión (°C)</label><input id="ts" type="number" inputmode="decimal" value="12"></div>
+  </div>
+  <div class="res"><div class="read" style="margin:0"><span class="val" id="sh">—</span><span class="u">K</span></div><p id="shx"></p></div>
+ </div>
+ <div class="inst">
+  <h3>Subenfriamiento</h3>
+  <div class="row">
+   <div><label for="pl">Presión de líquido / alta (<span class="cu">psig</span>)</label><input id="pl" type="number" inputmode="decimal" value="380"></div>
+   <div><label for="tl">Temp. caño de líquido (°C)</label><input id="tl" type="number" inputmode="decimal" value="40"></div>
+  </div>
+  <div class="res"><div class="read" style="margin:0"><span class="val" id="sc">—</span><span class="u">K</span></div><p id="scx"></p></div>
+ </div>
+ <p class="note">Valores de ejemplo cargados. Como dice el PDF: no confirmes una falla de refrigerante sin mediciones, y compará siempre con los datos del fabricante del equipo.</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const PSI=6.894757,lvc=l=>'lv-'+norm(l).split(' ')[0].replace(/^./,c=>c.toUpperCase()).replace('Critico','Critico');
+let D=null,P=null,cat=-1,unit='psi',cunit='psi';
+const SYN={gotea:'agua goteo pierde',hielo:'hielo congel escarcha',salta:'disyuntor dispara',termica:'disyuntor',ruido:'ruido vibracion golpe chasquido zumbido',olor:'olor',no:'',frio:'enfria',calienta:'calienta sobrecalienta'};
+
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash.slice(1)||'mapas',m=h.match(/^m(\d+)$/);
+ document.querySelectorAll('section.v').forEach(s=>s.classList.remove('on'));
+ const tab=m?'mapas':(['pt','calc'].includes(h)?h:'mapas');
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
+ if(m&&D){showMap(+m[1]);$('#v-det').classList.add('on');scrollTo(0,0)}
+ else{$('#v-'+tab).classList.add('on');if(tab==='pt'&&P)pt()}
+}
+addEventListener('hashchange',route);
+
+/* ---------- maps ---------- */
+function list(){
+ const q=norm($('#q').value.trim());
+ let words=q.split(/\s+/).filter(w=>w.length>1);
+ const rs=D.maps.filter(m=>(cat<0||m.cat===cat)&&words.every(w=>{
+   const alt=(SYN[w]||'').split(' ').filter(Boolean);
+   return [w,...alt].some(x=>m._t.includes(x))||String(m.n)===w}));
+ rs.sort((a,b)=>words.length?(score(b,words)-score(a,words))||a.n-b.n:a.n-b.n);
+ $('#cnt').textContent=rs.length+(rs.length===1?' mapa':' mapas')+(q?' para “'+$('#q').value.trim()+'”':'');
+ $('#list').innerHTML=rs.length?rs.map(m=>`<li><a href="#m${m.n}"><span class="num">${String(m.n).padStart(3,'0')}</span><span><span class="t">${esc(m.t)}</span><span class="c">${esc(D.cats[m.cat])}</span></span><span class="lv ${lvc(m.nivel)}">${esc(m.nivel)}</span></a></li>`).join(''):'<li class="empty">No encontré mapas con eso. Probá con otra palabra, por ejemplo “agua”, “compresor” o “sensor”.</li>';
+}
+const score=(m,w)=>w.reduce((s,x)=>s+(norm(m.t).includes(x)?3:0)+(norm(m.s).includes(x)?1:0),0);
+function showMap(n){
+ const m=D.maps.find(x=>x.n===n);if(!m)return;
+ const ul=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+ const box=(t,a)=>a&&a.length?`<div class="box"><h3>${t}</h3>${ul(a)}</div>`:'';
+ const pres=/presi[oó]n|refrigerante|sobrecal|subenfri|carga/i.test(m.t+' '+m.pruebas.join(' ')+' '+m.siguiente.join(' '));
+ const prev=n>1?`<a href="#m${n-1}">← Mapa ${n-1}</a>`:'<span></span>',next=n<120?`<a href="#m${n+1}">Mapa ${n+1} →</a>`:'<span></span>';
+ $('#det').innerHTML=`<a class="back" href="#mapas">← Todos los mapas</a>
+ <div class="dh"><div class="big">${String(n).padStart(3,'0')}</div><div><h2>${esc(m.t)}</h2><div class="cat">Categoría ${m.cat+1} · ${esc(D.cats[m.cat])}</div></div></div>
+ ${m.s?`<p class="sub">${esc(m.s)}</p>`:''}
+ <div class="g2">${box('Posibles causas',m.causas)}${box('Verifica primero',m.verifica)}</div>
+ <button class="orig" data-n="${n}">Ver lámina original del mapa ${n}</button>
+ <div class="box"><h3>Secuencia de inspección inicial</h3><div class="strip"><img src="img/s${n}.jpg" alt="Secuencia visual de inspección del mapa ${n}" loading="lazy" width="1100"></div></div>
+ <div class="g2">${box('Pruebas recomendadas',m.pruebas)}${box('Siguiente paso',m.siguiente)}</div>
+ <div class="box"><h3>Nivel de atención</h3><div class="lvrow"><span class="lv ${lvc(m.nivel)}">${esc(m.nivel)}</span></div>${pres?'<a class="tocalc" href="#calc">Abrir calculadora de presiones</a>':''}</div>
+ <div class="box nota"><h3>Nota técnica</h3><p style="margin:0">${esc(m.nota)}</p></div>
+ <div class="nav2">${prev}${next}</div>
+ <p class="src">Texto pasado del PDF “120 Mapas Visuales de Diagnóstico”. Material de apoyo: seguí siempre el manual del fabricante y los procedimientos de seguridad.</p>`;
+}
+$('#q').addEventListener('input',list);
+$('#det').addEventListener('click',e=>{const b=e.target.closest('.orig');if(!b)return;const n=b.dataset.n;
+ $('#ovi').src='img/m'+n+'.jpg';$('#ovi').alt='Lámina original del mapa '+n;$('#ovt').textContent='Mapa '+String(n).padStart(3,'0');
+ $('#ov').classList.remove('z');$('#zm').textContent='Ampliar';$('#ov').classList.add('on')});
+$('#cl').addEventListener('click',()=>$('#ov').classList.remove('on'));
+$('#zm').addEventListener('click',()=>{const z=$('#ov').classList.toggle('z');$('#zm').textContent=z?'Achicar':'Ampliar'});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').classList.remove('on')});
+addEventListener('hashchange',()=>$('#ov').classList.remove('on'));
+
+/* ---------- P-T ---------- */
+const toU=(psi,u)=>u==='psi'?psi:psi/14.5038, fromU=(v,u)=>u==='psi'?v:v*14.5038;
+function interp(rows,x,xi,yi){
+ if(x<rows[0][xi]||x>rows[rows.length-1][xi])return null;
+ for(let i=1;i<rows.length;i++)if(rows[i][xi]>=x){const a=rows[i-1],b=rows[i],f=(x-a[xi])/(b[xi]-a[xi]||1);return a[yi]+f*(b[yi]-a[yi])}
+ return null;
+}
+const glide=r=>P[r].some(x=>Math.abs(x[1]-x[2])>1.5);
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':v.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function pt(){
+ const r=$('#ref').value,mode=$('#mode').value,v=parseFloat($('#inp').value),rows=P[r],g=glide(r);
+ $('#inl').textContent=mode==='t'?'Temperatura (°C)':'Presión ('+(unit==='psi'?'psig':'bar')+')';
+ let out='—',u='',alt='',pos=null;
+ if(!isNaN(v)){
+  if(mode==='t'){
+   const pb=interp(rows,v,0,1),pd=interp(rows,v,0,2);
+   if(pb!=null){out=fmt(toU(g?pd:pb,unit));u=unit==='psi'?'psig':'bar';alt=g?'Rocío (vapor). Burbuja (líquido): '+fmt(toU(pb,unit))+' '+u:'Saturación a '+fmt(v,1)+' °C';pos=v}
+  }else{
+   const p=fromU(v,unit),td=interp(rows,p,2,0),tb=interp(rows,p,1,0);
+   if(td!=null){out=fmt(td);u='°C';alt=g?'Rocío (vapor). Burbuja (líquido): '+fmt(tb)+' °C':'Temperatura de saturación';pos=td}
+  }
+ }
+ if(out==='—'){u='';alt='Fuera del rango de la tabla (−40 a 65 °C).'}
+ $('#out').textContent=out;$('#ou').textContent=u;$('#oalt').textContent=alt;
+ const pct=pos==null?0:(pos+40)/105*100;$('#ptr').style.left=`calc(${pct}% - 1px)`;$('#ptr').style.opacity=pos==null?0:1;
+ const hlT=pos==null?null:Math.round(pos);
+ $('#ptt').innerHTML=`<thead><tr><th>°C</th>${g?'<th>Líquido</th><th>Vapor</th>':'<th>'+(unit==='psi'?'psig':'bar')+'</th>'}</tr></thead><tbody>`+rows.map(x=>`<tr${x[0]===hlT?' class="hl" id="hl"':''}><td>${x[0]}</td><td>${fmt(toU(x[1],unit))}</td>${g?`<td>${fmt(toU(x[2],unit))}</td>`:''}</tr>`).join('')+'</tbody>';
+ const h=$('#hl'),t=$('.tbl');if(h&&t)t.scrollTop=h.offsetTop-t.clientHeight/2;
+}
+$('#scale').innerHTML='<i id="ptr"></i>'+[-40,-20,0,20,40,60].map(t=>`<span style="left:${(t+40)/105*100}%">${t}°</span>`).join('');
+['#ref','#mode'].forEach(s=>$(s).addEventListener('change',()=>{if(s==='#mode'){const r=$('#ref').value,v=parseFloat($('#inp').value);if(!isNaN(v)){if($('#mode').value==='p'){const p=interp(P[r],v,0,2);$('#inp').value=p==null?'':(+toU(p,unit).toFixed(1))}else{const t=interp(P[r],fromU(v,unit),2,0);$('#inp').value=t==null?'':(+t.toFixed(1))}}}pt()}));
+$('#inp').addEventListener('input',pt);
+$('#unit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const old=unit;unit=b.dataset.u;
+ document.querySelectorAll('#unit button').forEach(x=>x.classList.toggle('on',x===b));
+ if($('#mode').value==='p'){const v=parseFloat($('#inp').value);if(!isNaN(v))$('#inp').value=+toU(fromU(v,old),unit).toFixed(unit==='psi'?1:2)}pt()});
+
+/* ---------- calc ---------- */
+function calc(){
+ const r=$('#cref').value,rows=P[r];
+ const ps=fromU(parseFloat($('#ps').value),cunit),ts=parseFloat($('#ts').value),pl=fromU(parseFloat($('#pl').value),cunit),tl=parseFloat($('#tl').value);
+ const tsat=interp(rows,ps,2,0),tsat2=interp(rows,pl,1,0);
+ if(tsat!=null&&!isNaN(ts)){const sh=ts-tsat;$('#sh').textContent=fmt(sh);$('#shx').textContent=`Saturación (rocío) a esa presión: ${fmt(tsat)} °C. Sobrecalentamiento = temp. del caño − saturación.`+(sh<0?' Valor negativo: revisá la medición o posible retorno de líquido.':'')}
+ else{$('#sh').textContent='—';$('#shx').textContent='Cargá presión y temperatura dentro del rango de la tabla.'}
+ if(tsat2!=null&&!isNaN(tl)){const sc=tsat2-tl;$('#sc').textContent=fmt(sc);$('#scx').textContent=`Saturación (burbuja) a esa presión: ${fmt(tsat2)} °C. Subenfriamiento = saturación − temp. del caño.`+(sc<0?' Valor negativo: revisá la medición.':'')}
+ else{$('#sc').textContent='—';$('#scx').textContent='Cargá presión y temperatura dentro del rango de la tabla.'}
+}
+['#cref','#ps','#ts','#pl','#tl'].forEach(s=>$(s).addEventListener('input',calc));
+$('#cunit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const old=cunit;cunit=b.dataset.u;
+ document.querySelectorAll('#cunit button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.cu').forEach(x=>x.textContent=cunit==='psi'?'psig':'bar');
+ ['#ps','#pl'].forEach(s=>{const v=parseFloat($(s).value);if(!isNaN(v))$(s).value=+toU(fromU(v,old),cunit).toFixed(cunit==='psi'?1:2)});calc()});
+
+/* ---------- load ---------- */
+route();
+Promise.all([fetch('maps.json').then(r=>r.json()),fetch('pt.json').then(r=>r.json())]).then(([d,p])=>{
+ D=d;P=p;
+ D.maps.forEach(m=>m._t=norm([m.t,m.s,...m.causas,...m.verifica,...m.pruebas].join(' ')));
+ $('#cats').innerHTML='<button class="on" data-c="-1">Todos</button>'+D.cats.map((c,i)=>`<button data-c="${i}">${i+1}. ${esc(c)}</button>`).join('');
+ $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=+b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b));list()});
+ const opts=Object.keys(P).map(k=>`<option>${k}</option>`).join('');$('#ref').innerHTML=opts;$('#cref').innerHTML=opts;
+ list();pt();calc();route();
+}).catch(()=>{$('#cnt').textContent='No se pudieron cargar los datos. Recargá la página.'});
+}
+</script>
+</body>
+</html>
