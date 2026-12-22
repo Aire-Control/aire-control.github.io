@@ -37,7 +37,9 @@ button,input,select{font:inherit;color:inherit}
 <body>
 
 <style>
-header{background:#0d2b4e;color:#eee;padding:18px 0 16px}
+header{background:#0d2b4e;color:#eee;padding:18px 0 16px;position:sticky;top:0;z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:padding .2s}
+header.mini{padding:8px 0}header.mini p{display:none}header.mini h1{font-size:22px}header.mini .hd img{width:34px;height:34px;border-radius:8px}
+.hd img{transition:width .2s,height .2s}
 header h1{font-size:clamp(24px,6vw,34px)}
 .hd{display:flex;align-items:center;gap:12px}.hd img{flex:none;width:52px;height:52px;border-radius:12px;box-shadow:0 0 0 1px #1f4a77}
 header p{margin:4px 0 0;color:#a9c7e3;font-size:14px}
@@ -112,6 +114,8 @@ section.v.on{display:block}
 .lvrow .lv{font-size:15px;padding:6px 12px}
 .tocalc{display:inline-block;margin-top:10px;background:var(--acc);color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px;font-weight:600;min-height:44px}
 .nav2{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+@keyframes slL{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes slR{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#det.sl-l{animation:slL .22s ease-out}#det.sl-r{animation:slR .22s ease-out}
 .nav2 a{flex:1;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px;text-decoration:none;color:inherit;min-height:44px}
 .strip{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:thin}
 .strip img{display:block;width:100%;min-width:640px;height:auto;border-radius:10px;background:#fff}
@@ -347,6 +351,12 @@ function showMap(n){
  <p class="src">Texto pasado del PDF “120 Mapas Visuales de Diagnóstico”. Material de apoyo: seguí siempre el manual del fabricante y los procedimientos de seguridad.</p>`;
 }
 $('#q').addEventListener('input',list);
+{let t0=null;const det=$('#det');
+ det.addEventListener('touchstart',e=>{t0=e.touches.length===1&&!e.target.closest('.strip')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+ det.addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y;t0=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const m=location.hash.match(/^#m(\d+)$/);if(!m)return;
+  const n=+m[1]+(dx<0?1:-1);if(n<1||n>120)return;det.classList.remove('sl-l','sl-r');void det.offsetWidth;det.classList.add(dx<0?'sl-l':'sl-r');location.hash='m'+n},{passive:true});
+ det.addEventListener('animationend',()=>det.classList.remove('sl-l','sl-r'))}
 $('#det').addEventListener('click',e=>{const b=e.target.closest('.orig');if(!b)return;const n=b.dataset.n;
  $('#ovi').src='img/m'+n+'.jpg';$('#ovi').alt='Lámina original del mapa '+n;$('#ovt').textContent='Mapa '+String(n).padStart(3,'0');
  $('#ov').classList.remove('z');$('#zm').textContent='Ampliar';$('#ov').classList.add('on')});
@@ -424,6 +434,7 @@ Promise.all([fetch('maps.json').then(r=>r.json()),fetch('pt.json').then(r=>r.jso
 }).catch(()=>{$('#cnt').textContent='No se pudieron cargar los datos. Recargá la página.'});
 }
 </script>
+<script>{const hd=document.querySelector('header');let m=false;const f=()=>{const y=scrollY;if(!m&&y>80){m=true;hd.classList.add('mini')}else if(m&&y<10){m=false;hd.classList.remove('mini')}};addEventListener('scroll',f,{passive:true});f()}</script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
