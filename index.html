@@ -352,9 +352,10 @@ function showMap(n){
 }
 $('#q').addEventListener('input',list);
 {let t0=null;const det=$('#det');
- det.addEventListener('touchstart',e=>{t0=e.touches.length===1&&!e.target.closest('.strip')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
- det.addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,dy=e.changedTouches[0].clientY-t0.y;t0=null;
-  if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const m=location.hash.match(/^#m(\d+)$/);if(!m)return;
+ det.addEventListener('touchstart',e=>{t0=e.touches.length===1&&!e.target.closest('.strip')?{x:e.touches[0].clientX,y:e.touches[0].clientY,sy:scrollY,t:Date.now(),my:0}:null},{passive:true});
+ det.addEventListener('touchmove',e=>{if(t0)t0.my=Math.max(t0.my,Math.abs(e.touches[0].clientY-t0.y))},{passive:true});
+ det.addEventListener('touchend',e=>{if(!t0)return;const dx=e.changedTouches[0].clientX-t0.x,ady=Math.max(t0.my,Math.abs(e.changedTouches[0].clientY-t0.y)),moved=Math.abs(scrollY-t0.sy),dt=Date.now()-t0.t;t0=null;
+  if(Math.abs(dx)<Math.max(100,innerWidth*.3)||ady>40||ady*4>Math.abs(dx)||moved>10||dt>800)return;const m=location.hash.match(/^#m(\d+)$/);if(!m)return;
   const n=+m[1]+(dx<0?1:-1);if(n<1||n>120)return;det.classList.remove('sl-l','sl-r');void det.offsetWidth;det.classList.add(dx<0?'sl-l':'sl-r');location.hash='m'+n},{passive:true});
  det.addEventListener('animationend',()=>det.classList.remove('sl-l','sl-r'))}
 $('#det').addEventListener('click',e=>{const b=e.target.closest('.orig');if(!b)return;const n=b.dataset.n;
