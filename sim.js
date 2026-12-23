@@ -348,7 +348,10 @@ function endQuiz3d() { st.quiz3d = null; const r = $('#smReto'); if (r) r.hidden
 function bindUI() {
   $('#smViews').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
   $('#smLab').addEventListener('click', () => { st.labels = !st.labels; $('#smLab').classList.toggle('on', st.labels); });
-  $('#smFull').addEventListener('click', () => { const s = $('#smStage'); if (document.fullscreenElement) document.exitFullscreen(); else (s.requestFullscreen || s.webkitRequestFullscreen)?.call(s); });
+  const setFull = on => { const s = $('#smStage'); s.classList.toggle('full', on); document.documentElement.classList.toggle('smfull', on); $('#smFull').classList.toggle('on', on); $('#smFull').setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); placeCard(); };
+  $('#smFull').addEventListener('click', () => setFull(!$('#smStage').classList.contains('full')));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('#smStage').classList.contains('full')) setFull(false); });
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#sim')) setFull(false); });
   $('#smZin').addEventListener('click', () => zoom(0.75));
   $('#smZout').addEventListener('click', () => zoom(1.33));
   $('#smRot').addEventListener('click', rot90);
@@ -366,8 +369,8 @@ function bindUI() {
     const li = e.target.closest('#smParts li'); if (li) { pick(li.dataset.p); const p = K.byId[li.dataset.p]; if (p.g.visible) focusPart(p); $('#smStage').scrollIntoView({behavior: 'smooth', block: 'nearest'}); return; }
     const m = e.target.closest('.tomaps'); if (m) toMaps(m.dataset.q);
   });
-  const mqCard = matchMedia('(max-width:699px)'), placeCard = () => { const c = $('#smCard'), st0 = $('#smStage'), fs = (document.fullscreenElement || document.webkitFullscreenElement) === st0, below = mqCard.matches && !fs; c.classList.toggle('below', below); c.classList.toggle('fs', mqCard.matches && fs); if (below) { if (c.parentElement.id === 'smStage') $('#smInfo').before(c); } else if (c.parentElement.id !== 'smStage') $('#smTour').before(c); };
-  placeCard(); mqCard.addEventListener('change', placeCard); document.addEventListener('fullscreenchange', placeCard); document.addEventListener('webkitfullscreenchange', placeCard);
+  const mqCard = matchMedia('(max-width:699px)'), placeCard = () => { const c = $('#smCard'), st0 = $('#smStage'), fs = st0.classList.contains('full'), below = mqCard.matches && !fs; c.classList.toggle('below', below); c.classList.toggle('fs', mqCard.matches && fs); if (below) { if (c.parentElement.id === 'smStage') $('#smInfo').before(c); } else if (c.parentElement.id !== 'smStage') $('#smTour').before(c); };
+  placeCard(); mqCard.addEventListener('change', placeCard);
   $('#smCard').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') { stopTour(); pick(null); } else if (st.sel) focusPart(K.byId[st.sel]); });
   $('#smLabels').addEventListener('click', e => { const s = e.target.closest('span'); if (s) pick(s.dataset.p); });
   $('#smDone').addEventListener('click', () => { done.has(les.id) ? done.delete(les.id) : done.add(les.id); localStorage.setItem(LS, JSON.stringify([...done])); ui(); });

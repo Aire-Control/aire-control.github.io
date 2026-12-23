@@ -207,6 +207,8 @@ table.pt tr.hl td{background:color-mix(in srgb,var(--acc) 18%,transparent)}
 .smb.pri,.sm .pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #smStage{position:relative;height:clamp(330px,58vh,620px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 38%,light-dark(#fbfdff,#1d3a58),light-dark(#cbdbe9,#071423));touch-action:none;user-select:none;-webkit-user-select:none}
 #smStage:fullscreen{height:100%;border-radius:0}
+#smStage.full{position:fixed;inset:0;z-index:30;height:auto;border-radius:0;border:0}
+html.smfull,html.smfull body{overflow:hidden}
 #smStage canvas{display:block}
 #smLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #smLabels span{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font-size:11px;line-height:1.2;font-weight:500;padding:3px 7px;border-radius:20px;background:rgba(13,43,78,.82);color:#fff;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
