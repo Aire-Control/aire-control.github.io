@@ -149,7 +149,7 @@ function card() {
   const p = st.sel && K.byId[st.sel], c = $('#smCard');
   if (!p) { c.hidden = true; return; }
   c.hidden = false;
-  c.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.desc)}</p><span><button data-a="focus">Acercar</button><button data-a="x" aria-label="Cerrar">✕</button></span>`;
+  c.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.desc)}</p><span><button data-a="x" aria-label="Cerrar">✕</button></span>`;
 }
 
 /* ---------- steps ---------- */
